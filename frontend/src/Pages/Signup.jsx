@@ -18,37 +18,43 @@ function Signup() {
   };
 
   const handleSignup = async () => {
-  try {
-    const response = await fetch(
-      "http://127.0.0.1:8000/signup",
-      {
+    if (!user.name || !user.email || !user.password) {
+      alert("Please fill all fields");
+      return;
+    }
+    try {
+      const response = await fetch("http://127.0.0.1:8000/signup", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify(user),
+      });
+
+      const data = await response.json();
+
+      console.log(data);
+
+      if (data.message === "Signup Successful") {
+        alert("Signup Successful");
+
+        navigate("/");
+      } else if (data.message === "Account already exists") {
+        alert("Account already exists. Please Login.");
+        navigate("/", {
+          state: {
+            email: user.email,
+          },
+        });
+      } else {
+        alert(data.message);
       }
-    );
+    } catch (error) {
+      console.log(error);
 
-    const data = await response.json();
-
-    console.log(data);
-
-    if (
-      data.message === "Signup Successful"
-    ) {
-      alert("Signup Successful");
-
-      navigate("/");
-    } else {
-      alert(data.message);
+      alert("Server Error");
     }
-  } catch (error) {
-    console.log(error);
-
-    alert("Server Error");
-  }
-};
+  };
 
   return (
     <div>
@@ -57,6 +63,7 @@ function Signup() {
       <input
         type="text"
         name="name"
+        value={user.name}
         placeholder="Name"
         onChange={handleChange}
       />
@@ -64,6 +71,7 @@ function Signup() {
       <input
         type="email"
         name="email"
+        value={user.email}
         placeholder="Email"
         onChange={handleChange}
       />
@@ -71,13 +79,12 @@ function Signup() {
       <input
         type="password"
         name="password"
+        value={user.password}
         placeholder="Password"
         onChange={handleChange}
       />
 
-      <button onClick={handleSignup}>
-        Signup
-      </button>
+      <button onClick={handleSignup}>Signup</button>
     </div>
   );
 }

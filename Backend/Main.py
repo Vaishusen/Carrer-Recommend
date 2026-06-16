@@ -44,7 +44,8 @@ def signup(user: UserSignup):
 
     if existing_user:
         return {
-            "message": "Email already exists"
+            "message": "Account already exists",
+            "redirect": "login"
         }
 
     users_collection.insert_one({

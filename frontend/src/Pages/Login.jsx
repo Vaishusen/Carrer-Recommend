@@ -1,33 +1,43 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 
 function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
 
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(location.state?.email || "");
   const [password, setPassword] = useState("");
 
-  const handleLogin = () => {
-    const savedUser = JSON.parse(
-      localStorage.getItem("user")
-    );
+  const handleLogin = async () => {
+    try {
+      const response = await fetch("http://127.0.0.1:8000/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email,
+          password,
+        }),
+      });
 
-    if (!savedUser) {
-      alert("Pehle Signup karo");
-      return;
-    }
+      const data = await response.json();
 
-    if (
-      email === savedUser.email &&
-      password === savedUser.password
-    ) {
-      localStorage.setItem("isLoggedIn", "true");
+      console.log(data);
 
-      alert("Login Successful");
+      if (data.message === "Login Successful") {
+        localStorage.setItem("isLoggedIn", "true");
 
-      navigate("/home");
-    } else {
-      alert("Invalid Email or Password");
+        alert("Login Successful");
+
+        navigate("/home");
+      } else {
+        alert(data.message);
+      }
+    } catch (error) {
+      console.log(error);
+
+      alert("Server Error");
     }
   };
 
@@ -49,9 +59,7 @@ function Login() {
         onChange={(e) => setPassword(e.target.value)}
       />
 
-      <button onClick={handleLogin}>
-        Login
-      </button>
+      <button onClick={handleLogin}>Login</button>
 
       <p>
         Don't have an account?
